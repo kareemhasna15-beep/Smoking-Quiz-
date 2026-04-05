@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smoking Test</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 500px;
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 25px;
+}
+
+.progress {
+  height: 100%;
+  background: #4CAF50;
+  width: 0%;
+  transition: 0.3s;
+}
+
+.question-card {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  text-align: center;
+}
+
+.answers {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+}
+
+.circle {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+}
+
+.circle:nth-child(1) { background: #ff6b6b; }
+.circle:nth-child(2) { background: #ffa94d; }
+.circle:nth-child(3) { background: #ced4da; }
+.circle:nth-child(4) { background: #69db7c; }
+.circle:nth-child(5) { background: #38d9a9; }
+
+.circle:hover {
+  transform: scale(1.15);
+}
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-top: 8px;
+  color: #555;
+}
+
+#result {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.result-box {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.result-text {
+  font-size: 26px;
+  font-weight: bold;
+}
+
+button {
+  margin-top: 20px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #4CAF50;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #45a049;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <span id="step">Step 1 of 8</span>
+    <span id="percent">0%</span>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="question-card">
+    <h3 id="question"></h3>
+
+    <div class="answers">
+      <div class="circle" onclick="answer(1)"></div>
+      <div class="circle" onclick="answer(2)"></div>
+      <div class="circle" onclick="answer(3)"></div>
+      <div class="circle" onclick="answer(4)"></div>
+      <div class="circle" onclick="answer(5)"></div>
+    </div>
+
+    <div class="labels">
+      <span>Disagree</span>
+      <span>Agree</span>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+</div>
+
+<script>
+const questions = [
+"Do you smoke cigarettes or use nicotine products regularly?",
+"Do you feel the urge to smoke when you haven’t smoked for a while?",
+"Have you ever tried to quit smoking but couldn’t?",
+"Do you smoke shortly after waking up?",
+"Do you smoke more when you feel stressed, anxious, or upset?",
+"Can you go several days without smoking and not feel uncomfortable?",
+"Do you find it hard to resist smoking when others around you are smoking?",
+"Do you feel irritable or uncomfortable when you don’t smoke?"
+];
+
+let current = 0;
+let scores = [];
+
+function loadQuestion() {
+  document.getElementById("question").innerText = questions[current];
+
+  document.getElementById("step").innerText = 
+    `Step ${current + 1} of ${questions.length}`;
+
+  let percent = Math.round((current / questions.length) * 100);
+  document.getElementById("percent").innerText = percent + "%";
+  document.getElementById("progress").style.width = percent + "%";
+}
+
+function answer(value) {
+  scores.push(value);
+  current++;
+
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  let total = scores.reduce((a, b) => a + b, 0);
+
+  let result = "";
+  if (total <= 16) result = "Non-smoker";
+  else if (total <= 28) result = "Occasional smoker";
+  else result = "Heavy smoker (addicted)";
+
+  document.querySelector(".question-card").style.display = "none";
+
+  document.getElementById("result").innerHTML = `
+    <div class="result-box">
+      <h2>Your Result</h2>
+      <div class="result-text">${result}</div>
+      <button onclick="location.reload()">Restart</button>
+    </div>
+  `;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
