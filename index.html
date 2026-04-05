@@ -6,18 +6,78 @@
 <title>Smoking Test</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #f4f6fb;
   margin: 0;
   display: flex;
   justify-content: center;
+  min-height: 100vh;
 }
 
 .container {
   width: 100%;
-  max-width: 500px;
+  max-width: 560px;
   padding: 20px;
+}
+
+.main-title {
+  text-align: center;
+  font-size: 32px;
+  font-weight: bold;
+  color: #1f2a44;
+  margin: 10px 0 24px;
+}
+
+.screen {
+  background: white;
+  padding: 28px;
+  border-radius: 22px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.start-screen h2,
+.question-card h3,
+.result-box h2 {
+  margin-top: 0;
+  color: #1f2a44;
+}
+
+.start-text {
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.legend {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8f9fc;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.legend-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-item span {
+  color: #333;
+  font-size: 15px;
 }
 
 .header {
@@ -43,35 +103,43 @@ body {
 }
 
 .question-card {
-  background: white;
-  padding: 25px;
-  border-radius: 20px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
   text-align: center;
 }
 
 .answers {
   display: flex;
   justify-content: space-between;
+  gap: 10px;
   margin-top: 25px;
 }
 
 .circle {
-  width: 45px;
-  height: 45px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   cursor: pointer;
   border: 3px solid transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.circle:nth-child(1) { background: #ff6b6b; }
-.circle:nth-child(2) { background: #ffa94d; }
-.circle:nth-child(3) { background: #ced4da; }
-.circle:nth-child(4) { background: #69db7c; }
-.circle:nth-child(5) { background: #38d9a9; }
+.circle:nth-child(1),
+.legend-circle.sd { background: #ff6b6b; }
+
+.circle:nth-child(2),
+.legend-circle.d { background: #ffa94d; }
+
+.circle:nth-child(3),
+.legend-circle.n { background: #ced4da; }
+
+.circle:nth-child(4),
+.legend-circle.a { background: #69db7c; }
+
+.circle:nth-child(5),
+.legend-circle.sa { background: #38d9a9; }
 
 .circle:hover {
   transform: scale(1.15);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.12);
 }
 
 .labels {
@@ -87,13 +155,6 @@ body {
   margin-top: 40px;
 }
 
-.result-box {
-  background: white;
-  padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-}
-
 .result-text {
   font-size: 26px;
   font-weight: bold;
@@ -101,17 +162,24 @@ body {
 
 button {
   margin-top: 20px;
-  padding: 12px 20px;
+  padding: 13px 22px;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #4CAF50;
   color: white;
   font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 button:hover {
   background: #45a049;
+  transform: translateY(-1px);
+}
+
+.hidden {
+  display: none;
 }
 </style>
 </head>
@@ -119,35 +187,69 @@ button:hover {
 <body>
 
 <div class="container">
+  <div class="main-title">Smoking quiz are you ready ?</div>
 
-  <div class="header">
-    <span id="step">Step 1 of 8</span>
-    <span id="percent">0%</span>
-  </div>
+  <div id="startScreen" class="screen start-screen">
+    <h2>Before you start</h2>
+    <p class="start-text">
+      Each circle shows how much you agree or disagree with the question. Choose the color that matches your answer.
+    </p>
 
-  <div class="progress-bar">
-    <div class="progress" id="progress"></div>
-  </div>
-
-  <div class="question-card">
-    <h3 id="question"></h3>
-
-    <div class="answers">
-      <div class="circle" onclick="answer(1)"></div>
-      <div class="circle" onclick="answer(2)"></div>
-      <div class="circle" onclick="answer(3)"></div>
-      <div class="circle" onclick="answer(4)"></div>
-      <div class="circle" onclick="answer(5)"></div>
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-circle sd"></div>
+        <span><strong>Strongly Disagree</strong> — Red</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-circle d"></div>
+        <span><strong>Disagree</strong> — Orange</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-circle n"></div>
+        <span><strong>Neutral</strong> — Gray</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-circle a"></div>
+        <span><strong>Agree</strong> — Light Green</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-circle sa"></div>
+        <span><strong>Strongly Agree</strong> — Green</span>
+      </div>
     </div>
 
-    <div class="labels">
-      <span>Disagree</span>
-      <span>Agree</span>
+    <button onclick="startQuiz()">Start</button>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <div class="header">
+      <span id="step">Step 1 of 8</span>
+      <span id="percent">0%</span>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="screen question-card">
+      <h3 id="question"></h3>
+
+      <div class="answers">
+        <div class="circle" onclick="answer(1)" title="Strongly Disagree"></div>
+        <div class="circle" onclick="answer(2)" title="Disagree"></div>
+        <div class="circle" onclick="answer(3)" title="Neutral"></div>
+        <div class="circle" onclick="answer(4)" title="Agree"></div>
+        <div class="circle" onclick="answer(5)" title="Strongly Agree"></div>
+      </div>
+
+      <div class="labels">
+        <span>Strongly Disagree</span>
+        <span>Strongly Agree</span>
+      </div>
     </div>
   </div>
 
   <div id="result"></div>
-
 </div>
 
 <script>
@@ -164,6 +266,12 @@ const questions = [
 
 let current = 0;
 let scores = [];
+
+function startQuiz() {
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  loadQuestion();
+}
 
 function loadQuestion() {
   document.getElementById("question").innerText = questions[current];
@@ -195,16 +303,21 @@ function showResult() {
   else if (total <= 28) result = "Occasional smoker";
   else result = "Heavy smoker (addicted)";
 
-  document.querySelector(".question-card").style.display = "none";
+  document.getElementById("quizScreen").style.display = "none";
 
   document.getElementById("result").innerHTML = `
-    <div class="result-box">
+    <div class="screen result-box">
       <h2>Your Result</h2>
       <div class="result-text">${result}</div>
       <button onclick="location.reload()">Restart</button>
     </div>
   `;
 }
+</script>
+
+</body>
+</html>
+
 
 loadQuestion();
 </script>
